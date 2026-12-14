@@ -144,15 +144,15 @@ export default function CorridorsPage() {
           const baseTotal = corridor.steps.reduce((acc, s) => acc + s.leadBusinessDays, 0);
           return (
             <div key={corridor.id} className="atlas-card rounded-2xl p-5 space-y-4">
-              <div className="flex items-start justify-between gap-3 border-b border-[#CCFBF1] pb-3">
-                <div>
+              <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#CCFBF1] pb-3">
+                <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <Compass className="h-4 w-4 text-[#0F766E]" aria-hidden="true" />
+                    <Compass className="h-4 w-4 shrink-0 text-[#0F766E]" aria-hidden="true" />
                     <h2 className="text-base font-semibold text-[#1E293B]">{corridor.name}</h2>
                   </div>
                   <p className="mt-1 text-xs text-[#475569]">{corridor.notes}</p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <span className="font-mono-num no-wrap-control rounded-full bg-[#F0FDFA] px-2.5 py-1 text-xs font-semibold text-[#0F766E] border border-[#CCFBF1]">
                     {baseTotal}bd base
                   </span>
