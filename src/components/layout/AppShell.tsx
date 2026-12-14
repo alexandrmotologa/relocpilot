@@ -40,7 +40,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </a>
       <header className="no-print sticky top-0 z-40 border-b border-[#99F6E4] bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3 min-w-0">
+          <div className="flex items-center gap-3 shrink-0">
             <Link href="/" className="no-wrap-control flex items-center gap-2.5 group">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#0F766E] text-white shadow-sm">
                 <svg
@@ -59,18 +59,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <polygon points="15.5 8.5 13.5 13.5 8.5 15.5 10.5 10.5 15.5 8.5" fill="currentColor" />
                 </svg>
               </div>
-              <div className="min-w-0">
+              <div>
                 <span className="font-display block text-lg font-bold tracking-tight text-[#1E293B]">
                   RelocPilot
                 </span>
-                <span className="hidden sm:block text-[11px] font-medium text-[#475569]">
+                <span className="hidden xl:block text-[11px] font-medium text-[#475569]">
                   Global Mobility &amp; 183-Day Radar
                 </span>
               </div>
             </Link>
           </div>
 
-          <nav aria-label="Primary" className="hidden lg:flex items-center gap-1.5">
+          <nav aria-label="Primary" className="hidden lg:flex items-center gap-1">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active = pathname === item.href;
@@ -78,7 +78,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`no-wrap-control inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                  className={`no-wrap-control inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors ${
                     active
                       ? "bg-[#0F766E] text-white"
                       : "text-[#334155] hover:bg-[#CCFBF1]/70 hover:text-[#115E59]"

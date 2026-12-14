@@ -78,9 +78,9 @@ export default function CommandCenterPage() {
                 className="atlas-card group flex flex-col justify-between rounded-2xl p-4 transition-all hover:border-[#0F766E]"
               >
                 <div>
-                  <div className="flex items-start justify-between gap-2">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="no-wrap-control rounded-md bg-[#F0FDFA] px-2 py-0.5 text-[11px] font-semibold text-[#0F766E] border border-[#CCFBF1]">
-                      {corridor.destinationCode} &middot; {corridor.name.split(" - ")[0]}
+                      {corridor.destinationCode} &middot; {corridor.name.split(" - ")[0].replace("Highly Skilled Migrant ", "").replace("EU Blue Card / ", "")}
                     </span>
                     <HitlBadge label={verdictUi.label} tone={verdictUi.tone} icon={verdictUi.icon} />
                   </div>
