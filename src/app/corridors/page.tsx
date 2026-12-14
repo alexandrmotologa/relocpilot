@@ -1,10 +1,65 @@
 "use client";
 
-import React from "react";
-import { Compass, Download, Shield } from "lucide-react";
+import React, { useState } from "react";
+import { Compass, Download, RotateCcw, Shield } from "lucide-react";
 import { exportComplianceCsv } from "@/lib/domain/csv";
 import { useWorkspace } from "@/lib/storage/store";
 import { downloadTextFile } from "@/lib/utils/download";
+
+function CorridorLeadInput({
+  corridorId,
+  corridorName,
+  stepId,
+  stepTitle,
+  value,
+  onCommit,
+}: {
+  corridorId: string;
+  corridorName: string;
+  stepId: string;
+  stepTitle: string;
+  value: number;
+  onCommit: (corridorId: string, stepId: string, days: number) => void;
+}) {
+  const [draft, setDraft] = useState(String(value));
+  const [prevProp, setPrevProp] = useState(value);
+
+  if (value !== prevProp) {
+    setPrevProp(value);
+    setDraft(String(value));
+  }
+
+  function commit() {
+    const parsed = Number(draft);
+    if (!Number.isFinite(parsed) || draft.trim() === "") {
+      setDraft(String(value));
+      return;
+    }
+    const clamped = Math.max(0, Math.min(260, Math.round(parsed)));
+    setDraft(String(clamped));
+    if (clamped !== value) {
+      onCommit(corridorId, stepId, clamped);
+    }
+  }
+
+  return (
+    <input
+      type="number"
+      min={0}
+      max={260}
+      value={draft}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") {
+          e.currentTarget.blur();
+        }
+      }}
+      aria-label={`${corridorName} ${stepTitle} lead business days`}
+      className="font-mono-num w-20 rounded-lg border border-[#99F6E4] bg-[#F7FEFC] px-2.5 py-1 text-sm text-[#1E293B]"
+    />
+  );
+}
 
 export default function CorridorsPage() {
   const {
@@ -12,6 +67,7 @@ export default function CorridorsPage() {
     caseEvaluations,
     wfaEvaluations,
     updateCorridorStepLeadDays,
+    resetCorridorDefaults,
     pushToast,
   } = useWorkspace();
 
@@ -36,7 +92,7 @@ export default function CorridorsPage() {
             Visa Corridors, Country SLAs &amp; Compliance Export
           </h1>
           <p className="mt-1 text-sm text-[#475569]">
-            Adjust step lead business days to reflect consulate queues or download company-wide mobility records as RFC-4180 CSV.
+            Adjust step lead business days (applied on blur or Enter) or download company-wide mobility records as RFC-4180 CSV.
           </p>
         </div>
 
@@ -96,9 +152,21 @@ export default function CorridorsPage() {
                   </div>
                   <p className="mt-1 text-xs text-[#475569]">{corridor.notes}</p>
                 </div>
-                <span className="font-mono-num no-wrap-control rounded-full bg-[#F0FDFA] px-2.5 py-1 text-xs font-semibold text-[#0F766E] border border-[#CCFBF1]">
-                  {baseTotal}bd base
-                </span>
+                <div className="flex items-center gap-2">
+                  <span className="font-mono-num no-wrap-control rounded-full bg-[#F0FDFA] px-2.5 py-1 text-xs font-semibold text-[#0F766E] border border-[#CCFBF1]">
+                    {baseTotal}bd base
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => resetCorridorDefaults(corridor.id)}
+                    className="no-wrap-control inline-flex items-center gap-1 rounded-lg border border-[#CBD5E1] bg-white px-2.5 py-1 text-xs font-medium text-[#334155] hover:bg-[#F8FAFC]"
+                  >
+                    <RotateCcw className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    <span>
+                      Reset Defaults<span className="sr-only"> {corridor.name}</span>
+                    </span>
+                  </button>
+                </div>
               </div>
 
               <div className="space-y-2.5">
@@ -119,20 +187,13 @@ export default function CorridorsPage() {
                     </div>
                     <label className="flex items-center gap-2 text-xs font-medium text-[#334155]">
                       <span>Lead (bd)</span>
-                      <input
-                        type="number"
-                        min={0}
-                        max={260}
+                      <CorridorLeadInput
+                        corridorId={corridor.id}
+                        corridorName={corridor.name}
+                        stepId={step.stepId}
+                        stepTitle={step.title}
                         value={step.leadBusinessDays}
-                        onChange={(e) =>
-                          updateCorridorStepLeadDays(
-                            corridor.id,
-                            step.stepId,
-                            Number(e.target.value)
-                          )
-                        }
-                        aria-label={`${corridor.name} ${step.title} lead business days`}
-                        className="font-mono-num w-20 rounded-lg border border-[#99F6E4] bg-[#F7FEFC] px-2.5 py-1 text-sm text-[#1E293B]"
+                        onCommit={updateCorridorStepLeadDays}
                       />
                     </label>
                   </div>

@@ -27,6 +27,7 @@ export default function RelocationCasesPage() {
     adoptEarliestStartDate,
     toggleMilestoneSignoff,
     signCaseGate,
+    pushToast,
   } = useWorkspace();
 
   const activeEntry = useMemo(
@@ -96,9 +97,22 @@ export default function RelocationCasesPage() {
 
   function handleDownloadIcs() {
     if (!activeEntry) return;
-    const ics = buildCaseDeadlineIcs(activeEntry.item.employeeName, activeEntry.evaluation);
+    const isConfirmed = activeEntry.evaluation.readyForCompliancePack;
+    const ics = buildCaseDeadlineIcs(
+      activeEntry.item.employeeName,
+      activeEntry.evaluation,
+      undefined,
+      { isConfirmed }
+    );
     const slug = activeEntry.item.employeeName.toLowerCase().replace(/[^a-z0-9]+/g, "-");
     downloadTextFile(`${slug}-relocation-deadlines.ics`, ics, "text/calendar;charset=utf-8");
+    pushToast({
+      tone: "info",
+      title: isConfirmed ? "Confirmed .ICS bundle exported" : "Tentative Draft .ICS exported",
+      detail: isConfirmed
+        ? "HR and Legal sign-offs verified."
+        : "Marked STATUS:TENTATIVE until HR and Legal sign off.",
+    });
   }
 
   function handleDownloadBrief() {
@@ -315,7 +329,7 @@ export default function RelocationCasesPage() {
           </form>
         </aside>
 
-        <section className="space-y-5 lg:col-span-8">
+        <section className="space-y-5 lg:col-span-8 print:col-span-12">
           {activeEntry && verdictUi && (
             <>
               <div className="atlas-card rounded-2xl p-5">
@@ -417,6 +431,12 @@ export default function RelocationCasesPage() {
                       Adopt Earliest Start
                     </button>
                   </div>
+                )}
+
+                {activeEntry.evaluation.criminalCheckIsEstimated && (
+                  <p className="mt-3 rounded-lg border border-[#CCFBF1] bg-[#F7FEFC] px-3 py-2 text-xs text-[#115E59]">
+                    Criminal clearance issue date was not provided; the 90-day validity window is estimated from the scheduled clearance finish milestone.
+                  </p>
                 )}
 
                 {activeEntry.evaluation.expiryAlerts.length > 0 && (

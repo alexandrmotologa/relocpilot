@@ -53,7 +53,9 @@ export default function CommandCenterPage() {
             </h1>
             <p className="mt-1 text-sm text-[#475569]">
               Backward deadline feasibility from target start dates across active relocation corridors (as of{" "}
-              <span className="font-mono-num font-medium text-[#1E293B]">{referenceDate}</span>).
+              <span className="font-mono-num font-medium text-[#1E293B]">{referenceDate}</span>{" "}
+              &middot;{" "}
+              {workspace.settings.referenceDateMode === "live_today" ? "Live UTC" : "Demo Snapshot"}).
             </p>
           </div>
           <Link
@@ -99,11 +101,11 @@ export default function CommandCenterPage() {
                     <span className="text-xs font-medium text-[#475569]">Kickoff Margin</span>
                     {isShortfall ? (
                       <span className="font-mono-num text-lg font-bold text-[#C2410C]">
-                        -{evaluation.shortfallBusinessDays}d shortfall
+                        -{evaluation.shortfallBusinessDays}bd shortfall
                       </span>
                     ) : (
                       <span className="font-mono-num text-lg font-bold text-[#0F766E]">
-                        +{evaluation.calendarDaysUntilKickoff}d buffer
+                        +{evaluation.bufferBusinessDays}bd buffer
                       </span>
                     )}
                   </div>

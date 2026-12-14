@@ -126,6 +126,7 @@ export const OutboxMessageSchema = z.object({
 });
 
 export const WorkspaceSettingsSchema = z.object({
+  referenceDateMode: z.enum(["demo_snapshot", "live_today"]).default("demo_snapshot"),
   residencyWarningDays: z.number().int().min(90).max(180),
   residencyBlockDays: z.number().int().min(120).max(365),
   peAuthorityDaysCap: z.number().int().min(7).max(90),

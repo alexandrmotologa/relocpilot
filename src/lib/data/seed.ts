@@ -583,6 +583,7 @@ export function createSeedWorkspace(): RelocPilotWorkspace {
     activeCaseId: "case-de-elena",
     activeWfaId: "wfa-andrei-pt",
     settings: {
+      referenceDateMode: "demo_snapshot",
       residencyWarningDays: 150,
       residencyBlockDays: 183,
       peAuthorityDaysCap: 30,

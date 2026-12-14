@@ -1,8 +1,8 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { createSeedWorkspace, DEFAULT_REFERENCE_DATE } from "../data/seed";
-import { CriticalPathEvaluation, evaluateRelocationCase } from "../domain/critical-path";
+import { createSeedCorridors, createSeedWorkspace, DEFAULT_REFERENCE_DATE } from "../data/seed";
+import { CriticalPathEvaluation, evaluateRelocationCase, formatIsoUtc } from "../domain/critical-path";
 import {
   JurisdictionExposureSummary,
   TaxResidencyEvaluation,
@@ -67,6 +67,7 @@ interface WorkspaceContextValue {
   addHistoricalStay: (input: Omit<HistoricalStay, "id">) => void;
   decideWfaRequest: (wfaId: string, status: "approved_conditions" | "rejected", reviewer: string, note: string) => void;
   updateCorridorStepLeadDays: (corridorId: string, stepId: string, leadBusinessDays: number) => void;
+  resetCorridorDefaults: (corridorId: string) => void;
   updateSettings: (patch: Partial<WorkspaceSettings>) => void;
   dispatchOutboxItem: (outboxId: string, webhookUrl?: string) => Promise<void>;
   resetDemoWorkspace: () => void;
@@ -170,7 +171,10 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     saveByokKey(key);
   }, []);
 
-  const referenceDate = DEFAULT_REFERENCE_DATE;
+  const referenceDate =
+    workspace.settings.referenceDateMode === "live_today"
+      ? formatIsoUtc(new Date())
+      : DEFAULT_REFERENCE_DATE;
 
   const caseEvaluations = useMemo(() => {
     return workspace.cases.map((item) => {
@@ -526,31 +530,64 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     (corridorId: string, stepId: string, leadBusinessDays: number) => {
       const safeDays = Math.max(0, Math.min(260, Math.round(leadBusinessDays)));
       const now = new Date().toISOString();
+      mutateWorkspace((prev) => {
+        const existingStep = prev.corridors
+          .find((c) => c.id === corridorId)
+          ?.steps.find((s) => s.stepId === stepId);
+        if (!existingStep || existingStep.leadBusinessDays === safeDays) {
+          return prev;
+        }
+        return {
+          ...prev,
+          corridors: prev.corridors.map((corridor) =>
+            corridor.id === corridorId
+              ? {
+                  ...corridor,
+                  steps: corridor.steps.map((s) =>
+                    s.stepId === stepId ? { ...s, leadBusinessDays: safeDays } : s
+                  ),
+                }
+              : corridor
+          ),
+          auditLog: [
+            {
+              id: `aud-${Date.now().toString(36)}`,
+              timestamp: now,
+              actor: "Mobility Policy Admin",
+              action: "Updated Corridor SLA",
+              targetId: corridorId,
+              detail: `Set step '${stepId}' lead time to ${safeDays} business days.`,
+            },
+            ...prev.auditLog,
+          ],
+        };
+      });
+      pushToast({ tone: "success", title: "Corridor SLA updated", detail: `${corridorId}: ${safeDays} business days` });
+    },
+    [mutateWorkspace, pushToast]
+  );
+
+  const resetCorridorDefaults = useCallback(
+    (corridorId: string) => {
+      const defaultCorridor = createSeedCorridors().find((c) => c.id === corridorId);
+      if (!defaultCorridor) return;
+      const now = new Date().toISOString();
       mutateWorkspace((prev) => ({
         ...prev,
-        corridors: prev.corridors.map((corridor) =>
-          corridor.id === corridorId
-            ? {
-                ...corridor,
-                steps: corridor.steps.map((s) =>
-                  s.stepId === stepId ? { ...s, leadBusinessDays: safeDays } : s
-                ),
-              }
-            : corridor
-        ),
+        corridors: prev.corridors.map((c) => (c.id === corridorId ? defaultCorridor : c)),
         auditLog: [
           {
             id: `aud-${Date.now().toString(36)}`,
             timestamp: now,
             actor: "Mobility Policy Admin",
-            action: "Updated Corridor SLA",
+            action: "Reset Corridor SLAs",
             targetId: corridorId,
-            detail: `Set step '${stepId}' lead time to ${safeDays} business days.`,
+            detail: `Restored ${defaultCorridor.name} step lead times to baseline defaults.`,
           },
           ...prev.auditLog,
         ],
       }));
-      pushToast({ tone: "success", title: "Corridor SLA updated", detail: `${corridorId}: ${safeDays} business days` });
+      pushToast({ tone: "info", title: "Corridor defaults restored", detail: defaultCorridor.name });
     },
     [mutateWorkspace, pushToast]
   );
@@ -660,6 +697,7 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
     addHistoricalStay,
     decideWfaRequest,
     updateCorridorStepLeadDays,
+    resetCorridorDefaults,
     updateSettings,
     dispatchOutboxItem,
     resetDemoWorkspace,

@@ -31,6 +31,8 @@ export async function GET(req: NextRequest) {
   }
 }
 
+const MAX_WORKSPACE_BYTES = 262_144; // 256 KB
+
 export async function PUT(req: NextRequest) {
   if (!isSupabaseConfigured()) {
     return NextResponse.json({ localMode: true, saved: false });
@@ -40,7 +42,15 @@ export async function PUT(req: NextRequest) {
   const workspaceId = sanitizeWorkspaceId(rawId);
 
   try {
-    const body = await req.json();
+    const rawBody = await req.text();
+    if (Buffer.byteLength(rawBody, "utf8") > MAX_WORKSPACE_BYTES) {
+      return NextResponse.json(
+        { error: "Workspace payload exceeds 256 KB limit." },
+        { status: 413 }
+      );
+    }
+
+    const body = JSON.parse(rawBody) as unknown;
     const parsed = RelocPilotWorkspaceSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(
@@ -52,6 +62,9 @@ export async function PUT(req: NextRequest) {
     await saveWorkspaceToSupabase(workspaceId, parsed.data);
     return NextResponse.json({ localMode: false, saved: true, workspaceId });
   } catch (err) {
+    if (err instanceof SyntaxError) {
+      return NextResponse.json({ error: "Invalid JSON payload." }, { status: 400 });
+    }
     return NextResponse.json(
       { error: err instanceof Error ? err.message : "Failed to persist workspace" },
       { status: 500 }

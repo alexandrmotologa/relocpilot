@@ -6,6 +6,7 @@ export interface IcsEventInput {
   date: string;
   summary: string;
   description: string;
+  status?: "TENTATIVE" | "CONFIRMED";
   categories?: string[];
 }
 
@@ -81,6 +82,9 @@ export function buildIcsCalendar(events: IcsEventInput[], generatedAt?: Date): s
     lines.push(`DTEND;VALUE=DATE:${dtEnd}`);
     lines.push(`SUMMARY:${escapeIcsText(ev.summary)}`);
     lines.push(`DESCRIPTION:${escapeIcsText(ev.description)}`);
+    if (ev.status) {
+      lines.push(`STATUS:${ev.status}`);
+    }
     if (ev.categories && ev.categories.length > 0) {
       lines.push(`CATEGORIES:${ev.categories.map(escapeIcsText).join(",")}`);
     }
@@ -94,13 +98,17 @@ export function buildIcsCalendar(events: IcsEventInput[], generatedAt?: Date): s
 export function buildCaseDeadlineIcs(
   employeeName: string,
   evaluation: CriticalPathEvaluation,
-  generatedAt?: Date
+  generatedAt?: Date,
+  options?: { isConfirmed?: boolean }
 ): string {
+  const icsStatus =
+    (options?.isConfirmed ?? evaluation.readyForCompliancePack) ? "CONFIRMED" : "TENTATIVE";
   const events: IcsEventInput[] = evaluation.milestones.map((m) => ({
     uid: `relocpilot-${evaluation.caseId}-${m.stepId}@relocpilot.app`,
     date: evaluation.isTimelineFeasible ? m.latestStartDate : m.earliestStartDate,
-    summary: `[RelocPilot] ${employeeName}: ${m.title} Cutoff`,
-    description: `Corridor: ${evaluation.corridorName}. Owner: ${m.owner}. Lead: ${m.effectiveLeadBusinessDays} business days. Finish by: ${evaluation.isTimelineFeasible ? m.latestFinishDate : m.earliestFinishDate}.`,
+    summary: `[RelocPilot${icsStatus === "TENTATIVE" ? " Draft" : ""}] ${employeeName}: ${m.title} Cutoff`,
+    description: `Corridor: ${evaluation.corridorName}. Owner: ${m.owner}. Lead: ${m.effectiveLeadBusinessDays} business days. Finish by: ${evaluation.isTimelineFeasible ? m.latestFinishDate : m.earliestFinishDate}. Status: ${icsStatus}.`,
+    status: icsStatus,
     categories: ["GLOBAL_MOBILITY", m.category.toUpperCase()],
   }));
 
@@ -110,6 +118,7 @@ export function buildCaseDeadlineIcs(
       date: alert.dueDate,
       summary: `[RelocPilot Alert] ${employeeName}: ${alert.title}`,
       description: alert.detail,
+      status: icsStatus,
       categories: ["DOCUMENT_EXPIRY"],
     });
   }
@@ -120,7 +129,8 @@ export function buildCaseDeadlineIcs(
       ? evaluation.targetStartDate
       : evaluation.earliestCompliantStartDate,
     summary: `[RelocPilot] ${employeeName}: Compliant Onboarding Target`,
-    description: `Corridor ${evaluation.corridorName}. Requested target: ${evaluation.targetStartDate}. Earliest compliant start: ${evaluation.earliestCompliantStartDate}.`,
+    description: `Corridor ${evaluation.corridorName}. Requested target: ${evaluation.targetStartDate}. Earliest compliant start: ${evaluation.earliestCompliantStartDate}. Status: ${icsStatus}.`,
+    status: icsStatus,
     categories: ["ONBOARDING"],
   });
 
@@ -129,15 +139,18 @@ export function buildCaseDeadlineIcs(
 
 export function buildWfaCheckoutIcs(
   evaluation: TaxResidencyEvaluation,
-  generatedAt?: Date
+  generatedAt?: Date,
+  options?: { isConfirmed?: boolean }
 ): string {
   const checkoutDate = evaluation.maxSafeReturnDate ?? evaluation.proposedEndDate;
+  const icsStatus = options?.isConfirmed ? "CONFIRMED" : "TENTATIVE";
   const events: IcsEventInput[] = [
     {
       uid: `relocpilot-wfa-${evaluation.requestId}-start@relocpilot.app`,
       date: evaluation.proposedStartDate,
       summary: `[RelocPilot WFA] ${evaluation.employeeName} arrives in ${evaluation.jurisdictionName}`,
       description: `Prior 365d presence: ${evaluation.priorDaysInCurrent365} days. Peak rolling forecast: ${evaluation.peakRollingDays}/${evaluation.thresholdBlockDays} days.`,
+      status: icsStatus,
       categories: ["TAX_RESIDENCY"],
     },
     {
@@ -147,6 +160,7 @@ export function buildWfaCheckoutIcs(
       description: evaluation.maxSafeReturnDate
         ? `Mandatory safe return cutoff on ${evaluation.maxSafeReturnDate} before hitting day ${evaluation.thresholdBlockDays}.`
         : `Scheduled end of WFA stay in ${evaluation.jurisdictionName}.`,
+      status: icsStatus,
       categories: ["TAX_RESIDENCY", "COMPLIANCE_CUTOFF"],
     },
   ];

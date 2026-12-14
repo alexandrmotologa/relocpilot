@@ -4,6 +4,7 @@ import { formatJurisdictionName } from "../storage/types";
 
 export const ParsedTravelRequestSchema = z.object({
   intent: z.enum(["wfa_remote_stay", "relocation_case"]),
+  employeeName: z.string().max(120).nullable().default(null),
   jurisdictionCode: z.string().min(2).max(4),
   jurisdictionName: z.string().min(2).max(80),
   city: z.string().min(1).max(80),
@@ -179,6 +180,26 @@ function capitalizeWord(word: string): string {
   return word ? word[0].toUpperCase() + word.slice(1).toLowerCase() : word;
 }
 
+function extractEmployeeName(prompt: string): string | null {
+  const relocateMatch = prompt.match(
+    /\b[Rr]elocate\s+([A-Z][a-z]+(?:\s+[A-Z][a-z]+){1,2})\s+(?:to|from|for)\b/
+  );
+  if (relocateMatch) return relocateMatch[1].trim();
+
+  const leadMatch = prompt.match(
+    /^([A-Z][a-z]+\s+[A-Z][a-z]+)\s+(?:needs?|wants?|requests?|requesting|working|travels?|traveling)\b/
+  );
+  if (leadMatch) return leadMatch[1].trim();
+
+  const forMatch = prompt.match(
+    /\b[Ff]or\s+([A-Z][a-z]+\s+[A-Z][a-z]+)\b/
+  );
+  if (forMatch && !/^(Blue Card|Opportunity Card|Skilled Worker|Moldova|Germany|Portugal|Spain|Romania|Netherlands|United Kingdom)$/i.test(forMatch[1])) {
+    return forMatch[1].trim();
+  }
+  return null;
+}
+
 export function parseTravelRequestDeterministic(
   prompt: string,
   referenceDate: string
@@ -232,9 +253,11 @@ export function parseTravelRequestDeterministic(
 
   const intent = isRelocation && matchedLoc.corridorId ? "relocation_case" : "wfa_remote_stay";
   const jurisdictionName = formatJurisdictionName(matchedLoc.code);
+  const employeeName = extractEmployeeName(prompt);
 
   return ParsedTravelRequestSchema.parse({
     intent,
+    employeeName,
     jurisdictionCode: matchedLoc.code,
     jurisdictionName,
     city: matchedCity,

@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import Link from "next/link";
 import {
   AlertTriangle,
+  ArrowRight,
   Building2,
   CheckCircle2,
   Download,
@@ -42,6 +44,10 @@ export default function WfaTrackerPage() {
   const [nlPrompt, setNlPrompt] = useState("");
   const [parsing, setParsing] = useState(false);
   const [parseNotice, setParseNotice] = useState<string | null>(null);
+  const [relocationHint, setRelocationHint] = useState<{
+    corridorId: string;
+    summary: string;
+  } | null>(null);
   const [parserSource, setParserSource] = useState<"manual" | "gemini" | "openai" | "anthropic" | "deterministic">("manual");
 
   const [employeeName, setEmployeeName] = useState("");
@@ -61,6 +67,7 @@ export default function WfaTrackerPage() {
   const [stayStart, setStayStart] = useState("");
   const [stayEnd, setStayEnd] = useState("");
   const [stayCity, setStayCity] = useState("");
+  const [stayError, setStayError] = useState<string | null>(null);
 
   async function handleParseNaturalLanguage() {
     if (nlPrompt.trim().length < 3) {
@@ -85,26 +92,38 @@ export default function WfaTrackerPage() {
         source?: "gemini" | "openai" | "anthropic" | "deterministic";
         notice?: string | null;
         parsed?: {
+          intent: "wfa_remote_stay" | "relocation_case";
+          employeeName?: string | null;
           jurisdictionCode: string;
           city: string;
           startDate: string;
           endDate: string;
           hasContractSigningAuthority: boolean;
+          corridorId: string | null;
           summary: string;
         };
       };
 
       if (!res.ok || !data.parsed) {
         setParseNotice(data.error ?? "Unable to parse request.");
+        setRelocationHint(null);
         return;
       }
 
+      if (data.parsed.employeeName) {
+        setEmployeeName(data.parsed.employeeName);
+      }
       setJurisdictionCode(data.parsed.jurisdictionCode);
       setCity(data.parsed.city);
       setStartDate(data.parsed.startDate);
       setEndDate(data.parsed.endDate);
       setHasSigningAuth(data.parsed.hasContractSigningAuthority);
       setParserSource(data.source ?? "deterministic");
+      setRelocationHint(
+        data.parsed.intent === "relocation_case" && data.parsed.corridorId
+          ? { corridorId: data.parsed.corridorId, summary: data.parsed.summary }
+          : null
+      );
       setParseNotice(
         data.notice ??
           `Parsed via ${data.source ?? "deterministic"}: ${data.parsed.summary}`
@@ -162,7 +181,16 @@ export default function WfaTrackerPage() {
 
   function handleAddPriorStay(e: React.FormEvent) {
     e.preventDefault();
-    if (!activeEntry || !stayStart || !stayEnd || stayEnd < stayStart) return;
+    setStayError(null);
+    if (!activeEntry) return;
+    if (!stayStart || !stayEnd) {
+      setStayError("Select both start and end dates for the historical stay.");
+      return;
+    }
+    if (stayEnd < stayStart) {
+      setStayError("Prior stay end date cannot precede start date.");
+      return;
+    }
     addHistoricalStay({
       employeeId: activeEntry.item.employeeId,
       employeeName: activeEntry.item.employeeName,
@@ -180,7 +208,8 @@ export default function WfaTrackerPage() {
 
   function handleDownloadWfaIcs() {
     if (!activeEntry) return;
-    const ics = buildWfaCheckoutIcs(activeEntry.evaluation);
+    const isConfirmed = activeEntry.item.decision?.status === "approved_conditions";
+    const ics = buildWfaCheckoutIcs(activeEntry.evaluation, undefined, { isConfirmed });
     const slug = activeEntry.item.employeeName.toLowerCase().replace(/[^a-z0-9]+/g, "-");
     downloadTextFile(`${slug}-${activeEntry.evaluation.jurisdictionCode.toLowerCase()}-cutoff.ics`, ics, "text/calendar;charset=utf-8");
   }
@@ -252,6 +281,19 @@ export default function WfaTrackerPage() {
               <p className="rounded-lg border border-[#CCFBF1] bg-[#F0FDFA] px-3 py-2 text-xs text-[#115E59]">
                 {parseNotice}
               </p>
+            )}
+
+            {relocationHint && (
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#99F6E4] bg-[#CCFBF1]/40 px-3 py-2 text-xs text-[#115E59]">
+                <span>Visa corridor detected ({relocationHint.corridorId}).</span>
+                <Link
+                  href="/cases"
+                  className="no-wrap-control inline-flex items-center gap-1 font-semibold text-[#0F766E] hover:underline"
+                >
+                  <span>Open Case Builder</span>
+                  <ArrowRight className="h-3 w-3 shrink-0" aria-hidden="true" />
+                </Link>
+              </div>
             )}
           </div>
 
@@ -451,86 +493,124 @@ export default function WfaTrackerPage() {
                 </button>
               </div>
 
-              {/* 365-Day Rolling Presence Bar */}
-              <div>
-                <div className="flex items-center justify-between text-xs font-medium text-[#334155]">
-                  <span>Rolling 365-Day Presence Breakdown</span>
-                  <span className="font-mono-num">
-                    Warn at {activeEntry.evaluation.thresholdWarnDays}d &middot; Block at{" "}
-                    {activeEntry.evaluation.thresholdBlockDays}d
-                  </span>
-                </div>
-                <div className="relative mt-2 h-5 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
-                  <div
-                    className="absolute inset-y-0 left-0 bg-[#0F766E]"
-                    style={{
-                      width: `${Math.min(
-                        100,
-                        (activeEntry.evaluation.priorDaysInCurrent365 /
-                          activeEntry.evaluation.thresholdBlockDays) *
-                          100
-                      )}%`,
-                    }}
-                    title={`Prior 365d stays: ${activeEntry.evaluation.priorDaysInCurrent365} days`}
-                  />
-                  <div
-                    className={`absolute inset-y-0 ${
-                      activeEntry.evaluation.peakRollingDays >=
-                      activeEntry.evaluation.thresholdBlockDays
-                        ? "bg-[#C2410C]"
-                        : "bg-[#F59E0B]"
-                    }`}
-                    style={{
-                      left: `${Math.min(
-                        100,
-                        (activeEntry.evaluation.priorDaysInCurrent365 /
-                          activeEntry.evaluation.thresholdBlockDays) *
-                          100
-                      )}%`,
-                      width: `${Math.min(
-                        100,
-                        ((activeEntry.evaluation.peakRollingDays -
-                          activeEntry.evaluation.priorDaysInCurrent365) /
-                          activeEntry.evaluation.thresholdBlockDays) *
-                          100
-                      )}%`,
-                    }}
-                    title={`Proposed stay contribution`}
-                  />
-                  {/* 150-day warn marker */}
-                  <div
-                    className="absolute inset-y-0 w-0.5 bg-[#1E293B]/60"
-                    style={{
-                      left: `${
-                        (activeEntry.evaluation.thresholdWarnDays /
-                          activeEntry.evaluation.thresholdBlockDays) *
-                        100
-                      }%`,
-                    }}
-                  />
-                </div>
-                <div className="mt-2 flex flex-wrap items-center gap-4 text-[11px] text-[#475569]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#0F766E]" />
-                    Prior 365d ({activeEntry.evaluation.priorDaysInCurrent365}d)
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span
-                      className={`h-2.5 w-2.5 rounded-full ${
-                        activeEntry.evaluation.peakRollingDays >=
-                        activeEntry.evaluation.thresholdBlockDays
-                          ? "bg-[#C2410C]"
-                          : "bg-[#F59E0B]"
-                      }`}
-                    />
-                    Proposed Window ({activeEntry.evaluation.proposedCalendarDays}d)
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <Building2 className="h-3 w-3 text-[#475569]" aria-hidden="true" />
-                    Local Entity: {activeEntry.item.companyHasLocalEntity ? "Yes" : "No"}
-                  </span>
-                </div>
-              </div>
+              {/* 365-Day Rolling Presence Bar & Daily Trajectory */}
+              {(() => {
+                const ev = activeEntry.evaluation;
+                const netGain = Math.max(0, ev.peakRollingDays - ev.priorDaysInCurrent365);
+                const agedOutDays = Math.max(0, ev.proposedCalendarDays - netGain);
+                const priorPct = Math.min(100, (ev.priorDaysInCurrent365 / ev.thresholdBlockDays) * 100);
+                const netPct = Math.min(100 - priorPct, (netGain / ev.thresholdBlockDays) * 100);
+                const series = ev.dailySeries;
+                const chartMax = Math.max(ev.thresholdBlockDays + 15, ev.peakRollingDays + 10);
+                const warnY = 64 - (ev.thresholdWarnDays / chartMax) * 56;
+                const blockY = 64 - (ev.thresholdBlockDays / chartMax) * 56;
+                const polyPoints =
+                  series.length > 1
+                    ? series
+                        .map((pt, idx) => {
+                          const x = 6 + (idx / (series.length - 1)) * 288;
+                          const y = 64 - (pt.rolling365Days / chartMax) * 56;
+                          return `${x.toFixed(1)},${y.toFixed(1)}`;
+                        })
+                        .join(" ")
+                    : `6,${(64 - (ev.peakRollingDays / chartMax) * 56).toFixed(1)} 294,${(64 - (ev.peakRollingDays / chartMax) * 56).toFixed(1)}`;
+
+                return (
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between text-xs font-medium text-[#334155]">
+                      <span>Rolling 365-Day Presence Breakdown</span>
+                      <span className="font-mono-num">
+                        Warn at {ev.thresholdWarnDays}d &middot; Block at {ev.thresholdBlockDays}d
+                      </span>
+                    </div>
+                    <div className="relative h-5 w-full overflow-hidden rounded-full bg-[#E2E8F0]">
+                      <div
+                        className="absolute inset-y-0 left-0 bg-[#0F766E]"
+                        style={{ width: `${priorPct}%` }}
+                        title={`Prior 365d stays: ${ev.priorDaysInCurrent365} days`}
+                      />
+                      <div
+                        className={`absolute inset-y-0 ${
+                          ev.peakRollingDays >= ev.thresholdBlockDays ? "bg-[#C2410C]" : "bg-[#F59E0B]"
+                        }`}
+                        style={{ left: `${priorPct}%`, width: `${netPct}%` }}
+                        title={`Net peak addition: +${netGain} rolling days`}
+                      />
+                      <div
+                        className="absolute inset-y-0 w-0.5 bg-[#1E293B]/60"
+                        style={{ left: `${(ev.thresholdWarnDays / ev.thresholdBlockDays) * 100}%` }}
+                      />
+                    </div>
+                    <div className="flex flex-wrap items-center gap-4 text-[11px] text-[#475569]">
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#0F766E]" />
+                        Prior 365d ({ev.priorDaysInCurrent365}d)
+                      </span>
+                      <span className="inline-flex items-center gap-1.5">
+                        <span
+                          className={`h-2.5 w-2.5 rounded-full ${
+                            ev.peakRollingDays >= ev.thresholdBlockDays ? "bg-[#C2410C]" : "bg-[#F59E0B]"
+                          }`}
+                        />
+                        Net Peak Increase (+{netGain}d across {ev.proposedCalendarDays}d stay)
+                      </span>
+                      {agedOutDays > 0 && (
+                        <span className="text-[#0F766E] font-medium">
+                          {agedOutDays} older days age out during window
+                        </span>
+                      )}
+                      <span className="inline-flex items-center gap-1.5">
+                        <Building2 className="h-3 w-3 text-[#475569]" aria-hidden="true" />
+                        Local Entity: {activeEntry.item.companyHasLocalEntity ? "Yes" : "No"}
+                      </span>
+                    </div>
+
+                    <div className="atlas-inset rounded-xl p-3">
+                      <div className="flex items-center justify-between text-[11px] text-[#475569]">
+                        <span className="font-semibold text-[#115E59]">
+                          Daily Rolling 365d Trajectory ({ev.proposedStartDate} to {ev.proposedEndDate})
+                        </span>
+                        <span className="font-mono-num">
+                          Peak {ev.peakRollingDays}d on {ev.peakDate}
+                        </span>
+                      </div>
+                      <svg
+                        viewBox="0 0 300 72"
+                        className="mt-2 h-16 w-full"
+                        role="img"
+                        aria-label={`Daily rolling 365-day trajectory peaking at ${ev.peakRollingDays} days`}
+                      >
+                        <line
+                          x1="6"
+                          y1={warnY}
+                          x2="294"
+                          y2={warnY}
+                          stroke="#B45309"
+                          strokeDasharray="3 3"
+                          strokeWidth="1"
+                        />
+                        <line
+                          x1="6"
+                          y1={blockY}
+                          x2="294"
+                          y2={blockY}
+                          stroke="#C2410C"
+                          strokeDasharray="3 3"
+                          strokeWidth="1"
+                        />
+                        <polyline
+                          fill="none"
+                          stroke={ev.peakRollingDays >= ev.thresholdBlockDays ? "#C2410C" : "#0F766E"}
+                          strokeWidth="2.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          points={polyPoints}
+                        />
+                      </svg>
+                    </div>
+                  </div>
+                );
+              })()}
 
               {activeEntry.evaluation.verdict === "BLOCKED_TAX_RESIDENCY" && (
                 <div className="flex items-start gap-2.5 rounded-xl border border-[#FDBA74] bg-[#FFF7ED] p-3.5">
@@ -602,35 +682,48 @@ export default function WfaTrackerPage() {
                   )}
                 </div>
 
-                <form onSubmit={handleAddPriorStay} className="grid grid-cols-1 gap-2 pt-2 sm:grid-cols-4">
-                  <input
-                    type="text"
-                    value={stayCity}
-                    onChange={(e) => setStayCity(e.target.value)}
-                    placeholder="City"
-                    className="rounded-lg border border-[#99F6E4] bg-white px-2.5 py-1.5 text-xs text-[#1E293B]"
-                  />
-                  <input
-                    type="date"
-                    value={stayStart}
-                    onChange={(e) => setStayStart(e.target.value)}
-                    aria-label="Prior stay start date"
-                    className="font-mono-num rounded-lg border border-[#99F6E4] bg-white px-2.5 py-1.5 text-xs text-[#1E293B]"
-                  />
-                  <input
-                    type="date"
-                    value={stayEnd}
-                    onChange={(e) => setStayEnd(e.target.value)}
-                    aria-label="Prior stay end date"
-                    className="font-mono-num rounded-lg border border-[#99F6E4] bg-white px-2.5 py-1.5 text-xs text-[#1E293B]"
-                  />
-                  <button
-                    type="submit"
-                    className="no-wrap-control inline-flex items-center justify-center gap-1 rounded-lg border border-[#0F766E] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F766E] hover:bg-[#CCFBF1]/40"
-                  >
-                    <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                    <span>Add Stay</span>
-                  </button>
+                <form onSubmit={handleAddPriorStay} className="space-y-2 pt-2">
+                  {stayError && (
+                    <p className="rounded-lg border border-[#FDBA74] bg-[#FFF7ED] px-2.5 py-1.5 text-xs text-[#9A3412]">
+                      {stayError}
+                    </p>
+                  )}
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-4">
+                    <input
+                      type="text"
+                      value={stayCity}
+                      onChange={(e) => setStayCity(e.target.value)}
+                      placeholder="City"
+                      className="rounded-lg border border-[#99F6E4] bg-white px-2.5 py-1.5 text-xs text-[#1E293B]"
+                    />
+                    <input
+                      type="date"
+                      value={stayStart}
+                      onChange={(e) => {
+                        setStayError(null);
+                        setStayStart(e.target.value);
+                      }}
+                      aria-label="Prior stay start date"
+                      className="font-mono-num rounded-lg border border-[#99F6E4] bg-white px-2.5 py-1.5 text-xs text-[#1E293B]"
+                    />
+                    <input
+                      type="date"
+                      value={stayEnd}
+                      onChange={(e) => {
+                        setStayError(null);
+                        setStayEnd(e.target.value);
+                      }}
+                      aria-label="Prior stay end date"
+                      className="font-mono-num rounded-lg border border-[#99F6E4] bg-white px-2.5 py-1.5 text-xs text-[#1E293B]"
+                    />
+                    <button
+                      type="submit"
+                      className="no-wrap-control inline-flex items-center justify-center gap-1 rounded-lg border border-[#0F766E] bg-white px-3 py-1.5 text-xs font-semibold text-[#0F766E] hover:bg-[#CCFBF1]/40"
+                    >
+                      <Plus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>Add Stay</span>
+                    </button>
+                  </div>
                 </form>
               </div>
 

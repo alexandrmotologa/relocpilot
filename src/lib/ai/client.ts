@@ -73,6 +73,7 @@ const SYSTEM_PROMPT = `You are a Global Mobility and Cross-Border Tax Compliance
 Extract structured mobility request fields and return ONLY valid JSON matching:
 {
   "intent": "wfa_remote_stay" | "relocation_case",
+  "employeeName": "Full name if mentioned, otherwise null",
   "jurisdictionCode": "2-letter ISO code (PT, DE, RO, MD, NL, UK, ES, FR, EE, PL, IE, IT)",
   "jurisdictionName": "Country name in English",
   "city": "City name",

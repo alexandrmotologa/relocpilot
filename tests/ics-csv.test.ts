@@ -25,6 +25,15 @@ describe("RFC-5545 ICS & RFC-4180 CSV exporters", () => {
     expect(ics.includes("\r\n")).toBe(true);
     expect(ics.startsWith("BEGIN:VCALENDAR\r\n")).toBe(true);
     expect(ics.endsWith("END:VCALENDAR\r\n")).toBe(true);
+    expect(ics).toContain("STATUS:TENTATIVE");
+
+    const confirmedIcs = buildCaseDeadlineIcs(
+      elena.employeeName,
+      evaluation,
+      new Date("2026-12-14T10:00:00Z"),
+      { isConfirmed: true }
+    );
+    expect(confirmedIcs).toContain("STATUS:CONFIRMED");
 
     const rawLines = ics.split("\r\n").filter(Boolean);
     for (const line of rawLines) {

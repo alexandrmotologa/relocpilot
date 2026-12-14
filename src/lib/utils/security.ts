@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 import dns from "node:dns/promises";
 import net from "node:net";
+import { validateOutboundWebhookUrlSyntax } from "./url-guard";
 
 function isPrivateIpv4(ip: string): boolean {
   const parts = ip.split(".").map((p) => Number(p));
@@ -43,39 +44,8 @@ export async function assertSafeOutboundUrl(
   rawUrl: string,
   options?: { skipDnsLookup?: boolean }
 ): Promise<URL> {
-  let parsed: URL;
-  try {
-    parsed = new URL(rawUrl.trim());
-  } catch {
-    throw new Error("Invalid outbound webhook URL.");
-  }
-
-  if (parsed.protocol !== "https:") {
-    throw new Error("Outbound webhook URL must use HTTPS.");
-  }
-  if (parsed.username || parsed.password) {
-    throw new Error("Outbound webhook URL must not contain embedded credentials.");
-  }
-
+  const parsed = validateOutboundWebhookUrlSyntax(rawUrl);
   const host = parsed.hostname.toLowerCase();
-  if (!host) {
-    throw new Error("Outbound webhook hostname is empty.");
-  }
-
-  const blockedHosts = new Set([
-    "localhost",
-    "localhost.localdomain",
-    "metadata.google.internal",
-    "169.254.169.254",
-  ]);
-  if (
-    blockedHosts.has(host) ||
-    host.endsWith(".local") ||
-    host.endsWith(".internal") ||
-    host.endsWith(".localhost")
-  ) {
-    throw new Error(`Blocked internal or reserved hostname '${host}'.`);
-  }
 
   if (net.isIP(host)) {
     if (isDisallowedIpAddress(host)) {

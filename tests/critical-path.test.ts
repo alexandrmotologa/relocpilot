@@ -86,5 +86,18 @@ describe("critical-path visa scheduler", () => {
 
     expect(evalRes.verdict).toBe("FEASIBLE");
     expect(evalRes.readyForCompliancePack).toBe(true);
+    expect(evalRes.bufferBusinessDays).toBeGreaterThan(0);
+    expect(evalRes.criminalCheckIsEstimated).toBe(false);
+  });
+
+  it("flags criminalCheckIsEstimated when criminalCheckIssuedDate is null", () => {
+    const claire = cases.find((c) => c.id === "case-uk-claire")!;
+    const ukCorridor = corridors.find((c) => c.id === "UK_SKILLED_WORKER")!;
+    const evalRes = evaluateRelocationCase(
+      { ...claire, criminalCheckIssuedDate: null },
+      ukCorridor,
+      { referenceDate: DEFAULT_REFERENCE_DATE }
+    );
+    expect(evalRes.criminalCheckIsEstimated).toBe(true);
   });
 });

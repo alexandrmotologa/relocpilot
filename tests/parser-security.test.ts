@@ -26,6 +26,12 @@ describe("deterministic travel parser & SSRF security", () => {
     expect(res.corridorId).toBe("DE_BLUE_CARD");
     expect(res.hasDependents).toBe(true);
     expect(res.hasContractSigningAuthority).toBe(true);
+
+    const named = parseTravelRequestDeterministic(
+      "Relocate Elena Popescu to Berlin EU Blue Card starting 2027-03-01",
+      "2026-12-14"
+    );
+    expect(named.employeeName).toBe("Elena Popescu");
   });
 
   it("rejects off-topic prompts outside mobility domain", () => {

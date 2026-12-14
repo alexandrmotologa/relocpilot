@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import { KeyRound, Shield, SlidersHorizontal, X } from "lucide-react";
 import { useWorkspace } from "@/lib/storage/store";
 import { WorkspaceSettings } from "@/lib/storage/types";
+import { validateOutboundWebhookUrlSyntax } from "@/lib/utils/url-guard";
 
 interface SettingsModalProps {
   open: boolean;
@@ -19,6 +20,7 @@ function SettingsModalInner({ onClose }: { onClose: () => void }) {
   const { workspace, updateSettings, byokKey, setByokKey, health } = useWorkspace();
   const [form, setForm] = useState<WorkspaceSettings>(workspace.settings);
   const [keyDraft, setKeyDraft] = useState(byokKey);
+  const [webhookError, setWebhookError] = useState<string | null>(null);
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
@@ -30,7 +32,17 @@ function SettingsModalInner({ onClose }: { onClose: () => void }) {
 
   function handleSave(e: React.FormEvent) {
     e.preventDefault();
-    updateSettings(form);
+    setWebhookError(null);
+    const trimmedUrl = form.webhookUrl.trim();
+    if (trimmedUrl) {
+      try {
+        validateOutboundWebhookUrlSyntax(trimmedUrl);
+      } catch (err) {
+        setWebhookError(err instanceof Error ? err.message : "Invalid webhook URL.");
+        return;
+      }
+    }
+    updateSettings({ ...form, webhookUrl: trimmedUrl });
     setByokKey(keyDraft);
     onClose();
   }
@@ -72,6 +84,23 @@ function SettingsModalInner({ onClose }: { onClose: () => void }) {
         </div>
 
         <form onSubmit={handleSave} className="mt-5 space-y-4">
+          <label className="block text-xs font-medium text-[#334155]">
+            <span>Evaluation Reference Date</span>
+            <select
+              value={form.referenceDateMode}
+              onChange={(e) =>
+                setForm((f) => ({
+                  ...f,
+                  referenceDateMode: e.target.value as WorkspaceSettings["referenceDateMode"],
+                }))
+              }
+              className="mt-1 w-full rounded-lg border border-[#99F6E4] bg-white px-3 py-2 text-sm text-[#1E293B]"
+            >
+              <option value="demo_snapshot">Demo Snapshot (2026-12-14)</option>
+              <option value="live_today">Live Today (UTC Clock)</option>
+            </select>
+          </label>
+
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <label className="block text-xs font-medium text-[#334155]">
               <span>Warning Buffer (days)</span>
@@ -186,10 +215,16 @@ function SettingsModalInner({ onClose }: { onClose: () => void }) {
             <input
               type="url"
               value={form.webhookUrl}
-              onChange={(e) => setForm((f) => ({ ...f, webhookUrl: e.target.value }))}
+              onChange={(e) => {
+                setWebhookError(null);
+                setForm((f) => ({ ...f, webhookUrl: e.target.value }));
+              }}
               placeholder="https://hooks.slack.com/services/..."
               className="mt-1 w-full rounded-lg border border-[#99F6E4] bg-white px-3 py-2 text-sm text-[#1E293B]"
             />
+            {webhookError && (
+              <span className="mt-1 block text-xs font-medium text-[#C2410C]">{webhookError}</span>
+            )}
           </label>
 
           <div className="flex items-center justify-end gap-2.5 pt-2">

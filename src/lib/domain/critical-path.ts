@@ -43,7 +43,9 @@ export interface CriticalPathEvaluation {
   earliestCompliantStartDate: string;
   totalCriticalBusinessDays: number;
   shortfallBusinessDays: number;
+  bufferBusinessDays: number;
   calendarDaysUntilKickoff: number;
+  criminalCheckIsEstimated: boolean;
   verdict: ScheduleVerdict;
   isTimelineFeasible: boolean;
   hasDocumentRisk: boolean;
@@ -348,6 +350,9 @@ export function evaluateRelocationCase(
   const shortfallBusinessDays = isTimelineFeasible
     ? 0
     : countBusinessDaysBetween(requiredKickoffDate, forwardStartBase);
+  const bufferBusinessDays = isTimelineFeasible
+    ? countBusinessDaysBetween(forwardStartBase, requiredKickoffDate)
+    : 0;
 
   const estimatedPermitEndDate = addMonthsIso(
     relocCase.targetStartDate,
@@ -390,6 +395,7 @@ export function evaluateRelocationCase(
   // Criminal record 90-day validity guard against embassy submission milestone
   const clearanceMilestone = milestones.find((m) => m.category === "clearance");
   const embassyMilestone = milestones.find((m) => m.category === "embassy");
+  const criminalCheckIsEstimated = Boolean(clearanceMilestone && !relocCase.criminalCheckIssuedDate);
   if (clearanceMilestone && embassyMilestone) {
     const clearanceDate = relocCase.criminalCheckIssuedDate ?? clearanceMilestone.latestFinishDate;
     const validDays = clearanceMilestone.validForDays ?? 90;
@@ -433,7 +439,9 @@ export function evaluateRelocationCase(
     earliestCompliantStartDate,
     totalCriticalBusinessDays,
     shortfallBusinessDays,
+    bufferBusinessDays,
     calendarDaysUntilKickoff: diffCalendarDays(referenceDate, requiredKickoffDate),
+    criminalCheckIsEstimated,
     verdict,
     isTimelineFeasible,
     hasDocumentRisk,
