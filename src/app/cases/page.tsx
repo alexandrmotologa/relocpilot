@@ -516,7 +516,10 @@ export default function RelocationCasesPage() {
                             }`}
                           >
                             <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                            <span>{signed ? "Verified" : "Mark Verified"}</span>
+                            <span>
+                              {signed ? "Verified" : "Mark Verified"}
+                              <span className="sr-only"> {m.title}</span>
+                            </span>
                           </button>
                         </div>
                       </div>

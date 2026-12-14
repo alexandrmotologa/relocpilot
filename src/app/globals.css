@@ -82,6 +82,12 @@ textarea:focus-visible {
   outline-offset: 2px;
 }
 
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  border-color: #64748B;
+}
+
 .atlas-card {
   background-color: #FFFFFF;
   border: 1px solid #CCFBF1;

@@ -81,7 +81,9 @@ export function AuditOutbox() {
                       ) : (
                         <>
                           <Send className="h-3 w-3 shrink-0" aria-hidden="true" />
-                          <span>Dispatch</span>
+                          <span>
+                            Dispatch<span className="sr-only"> {msg.subject}</span>
+                          </span>
                         </>
                       )}
                     </button>
