@@ -370,12 +370,14 @@ export function WorkspaceProvider({ children }: { children: React.ReactNode }) {
               }
             : c
         );
+        const corridorName =
+          prev.corridors.find((c) => c.id === target.corridorId)?.name ?? target.destinationCountry;
         const outboxMsg: OutboxMessage = {
           id: `out-${Date.now().toString(36)}`,
           channel: "slack",
           recipient: "#global-mobility",
           subject: `${gate === "hr" ? "HR" : "Legal"} Sign-Off Recorded: ${target.employeeName}`,
-          body: `${cleanSigner} signed off ${gate.toUpperCase()} gate for ${target.employeeName} (${target.corridorId}).`,
+          body: `${cleanSigner} signed off ${gate.toUpperCase()} gate for ${target.employeeName} (${corridorName}).`,
           status: "queued",
           createdAt: nowIso,
           dispatchedAt: null,

@@ -4,7 +4,6 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
-  ArrowRight,
   Building2,
   CheckCircle2,
   Download,
@@ -285,13 +284,17 @@ export default function WfaTrackerPage() {
 
             {relocationHint && (
               <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#99F6E4] bg-[#CCFBF1]/40 px-3 py-2 text-xs text-[#115E59]">
-                <span>Visa corridor detected ({relocationHint.corridorId}).</span>
+                <span>
+                  Visa corridor detected:{" "}
+                  {workspace.corridors.find((c) => c.id === relocationHint.corridorId)?.name ??
+                    relocationHint.corridorId}
+                  .
+                </span>
                 <Link
                   href="/cases"
-                  className="no-wrap-control inline-flex items-center gap-1 font-semibold text-[#0F766E] hover:underline"
+                  className="no-wrap-control font-semibold text-[#0F766E] hover:underline"
                 >
-                  <span>Open Case Builder</span>
-                  <ArrowRight className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  Open Case Builder
                 </Link>
               </div>
             )}

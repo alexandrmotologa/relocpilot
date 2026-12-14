@@ -602,7 +602,7 @@ export function createSeedWorkspace(): RelocPilotWorkspace {
         actor: "Critical-Path Engine",
         action: "Timeline Infeasibility Detected",
         targetId: "case-de-elena",
-        detail: "Elena Popescu (DE_BLUE_CARD) requires kickoff 19 business days earlier than 2026-12-14.",
+        detail: "Elena Popescu (EU Blue Card - Germany) requires kickoff 19 business days earlier than 2026-12-14.",
       },
       {
         id: "aud-2",

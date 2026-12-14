@@ -4,7 +4,6 @@ import React from "react";
 import Link from "next/link";
 import {
   AlertCircle,
-  ArrowRight,
   CalendarClock,
   CheckCircle2,
   Clock,
@@ -60,10 +59,9 @@ export default function CommandCenterPage() {
           </div>
           <Link
             href="/cases"
-            className="no-wrap-control inline-flex items-center gap-2 rounded-xl bg-[#0F766E] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#115E59]"
+            className="no-wrap-control inline-flex items-center rounded-xl bg-[#0F766E] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#115E59]"
           >
-            <span>Open Case Builder</span>
-            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            Open Case Builder
           </Link>
         </div>
 
@@ -145,10 +143,9 @@ export default function CommandCenterPage() {
           </div>
           <Link
             href="/wfa-tracker"
-            className="no-wrap-control inline-flex items-center gap-2 rounded-xl border border-[#0F766E] bg-white px-4 py-2 text-sm font-semibold text-[#0F766E] hover:bg-[#CCFBF1]/40"
+            className="no-wrap-control inline-flex items-center rounded-xl border border-[#0F766E] bg-white px-4 py-2 text-sm font-semibold text-[#0F766E] hover:bg-[#CCFBF1]/40"
           >
-            <span>Evaluate WFA Request</span>
-            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+            Evaluate WFA Request
           </Link>
         </div>
 
