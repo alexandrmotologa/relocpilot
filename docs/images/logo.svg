@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <clipPath id="squircle-clip">
+      <rect x="24" y="24" width="976" height="976" rx="220" />
+    </clipPath>
+    <linearGradient id="teal-core" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2dd4bf"/>
+      <stop offset="100%" stop-color="#0f766e"/>
+    </linearGradient>
+    <filter id="subtle-shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#0f172a" flood-opacity="0.14" />
+    </filter>
+  </defs>
+
+  <!-- Luxury White Squircle Container -->
+  <rect x="24" y="24" width="976" height="976" rx="220" fill="#ffffff" stroke="#e2e8f0" stroke-width="6" />
+
+  <g clip-path="url(#squircle-clip)">
+    <g transform="translate(512, 512)" filter="url(#subtle-shadow)">
+
+      <!-- Hexagonal Architectural Gateway -->
+      <polygon points="0,-396 343,-198 343,198 0,396 -343,198 -343,-198"
+        fill="none" stroke="#0f172a" stroke-width="38" stroke-linejoin="round" />
+      <polygon points="0,-360 312,-180 312,180 0,360 -312,180 -312,-180"
+        fill="none" stroke="#0f766e" stroke-width="4" opacity="0.45" stroke-dasharray="16, 12" />
+
+      <!-- Watertight Solid Silhouette Behind Migratory Falcon Navigator -->
+      <path d="M 0,-292 L 42,-234 L 62,-148 L 296,-112 L 264,-8 L 194,26 L 106,12 L 62,138 L 108,268 L 0,224 L -108,268 L -62,138 L -106,12 L -194,26 L -264,-8 L -296,-112 L -62,-148 L -42,-234 Z"
+        fill="#0b0f19" stroke="#0b0f19" stroke-width="6" stroke-linejoin="round" />
+
+      <!-- Aerodynamic Raptor Wings (Swept Primary Feathers) -->
+      <polygon points="-62,-148 -296,-112 -210,-52 -56,-84" fill="#334155" />
+      <polygon points="62,-148 296,-112 210,-52 56,-84" fill="#1e293b" />
+
+      <polygon points="-296,-112 -264,-8 -194,26 -210,-52" fill="#1e293b" />
+      <polygon points="296,-112 264,-8 194,26 210,-52" fill="#0f172a" />
+
+      <polygon points="-210,-52 -194,26 -106,12 -56,-84" fill="#0f766e" />
+      <polygon points="210,-52 194,26 106,12 56,-84" fill="#14b8a6" />
+
+      <!-- Torso & Compass Chevron Breastplate -->
+      <polygon points="0,-166 -56,-84 -106,12 0,88" fill="#1e293b" />
+      <polygon points="0,-166 56,-84 106,12 0,88" fill="#334155" />
+
+      <!-- Central Compass Needle Emblem -->
+      <polygon points="0,-128 -32,-12 0,64" fill="url(#teal-core)" />
+      <polygon points="0,-128 32,-12 0,64" fill="#5eead4" opacity="0.9" />
+      <polygon points="0,-68 -14,-12 0,24 14,-12" fill="#0f172a" />
+
+      <!-- Forked Arctic Tern / Falcon Tail -->
+      <polygon points="-106,12 -62,138 0,174 0,88" fill="#0f172a" />
+      <polygon points="106,12 62,138 0,174 0,88" fill="#1e293b" />
+      <polygon points="-62,138 -108,268 0,224 0,174" fill="#334155" />
+      <polygon points="62,138 108,268 0,224 0,174" fill="#1e293b" />
+      <polygon points="0,174 -34,238 0,224 34,238" fill="#0f766e" />
+
+      <!-- Raptor Head & Crown -->
+      <polygon points="0,-292 -42,-234 -50,-160 0,-166" fill="#334155" />
+      <polygon points="0,-292 42,-234 50,-160 0,-166" fill="#1e293b" />
+      <polygon points="-42,-234 -62,-148 -50,-160" fill="#0f172a" />
+      <polygon points="42,-234 62,-148 50,-160" fill="#0f172a" />
+
+      <!-- Focused Almond Eyes -->
+      <polygon points="-10,-224 -38,-214 -16,-198" fill="#5eead4" />
+      <polygon points="10,-224 38,-214 16,-198" fill="#2dd4bf" />
+
+      <!-- Sculpted Terracotta Beak -->
+      <polygon points="0,-210 -15,-184 0,-154" fill="#ea580c" />
+      <polygon points="0,-210 15,-184 0,-154" fill="#c2410c" />
+    </g>
+  </g>
+</svg>

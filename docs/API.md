@@ -14,11 +14,11 @@ Loads the full workspace state (corridors, relocation cases, WFA requests, trave
 
 ## `PUT /api/workspace`
 
-Validates the workspace payload with Zod (`RelocPilotWorkspaceSchema`) and persists normalized rows to Supabase.
+Enforces a `256 KB` payload byte limit (`413` on overflow), validates the workspace payload with Zod (`RelocPilotWorkspaceSchema`), and persists normalized rows to Supabase.
 
 ## `POST /api/ai/parse-travel`
 
-Parses a natural-language Work-from-Anywhere or relocation request into structured fields (`jurisdictionCode`, `city`, `startDate`, `endDate`, `durationDays`, `hasDependents`, `hasContractSigningAuthority`, `corridorId`, `confidence`, `source`).
+Parses a natural-language Work-from-Anywhere or relocation request into structured fields (`intent`, `employeeName`, `jurisdictionCode`, `city`, `startDate`, `endDate`, `durationDays`, `hasDependents`, `hasContractSigningAuthority`, `corridorId`, `summary`).
 
 - Input limit: `prompt` between `3` and `1000` characters.
 - Enforces domain relevance (rejects non-mobility prompts with HTTP `400`).
