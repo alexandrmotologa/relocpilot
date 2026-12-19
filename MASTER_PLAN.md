@@ -2,7 +2,7 @@
 
 > Global mobility, backward critical-path work permit scheduler, and rolling 183-day tax residency compliance engine.
 > Target positioning: Applied AI Engineer, Global HRTech Architect, Full-Stack Systems Engineer.
-> Ecosystem synergy: Extends your HR automation ecosystem into cross-border visa timelines and remote Work-from-Anywhere (WFA) tax compliance, complementing domestic HR operations in `hr-autopilot` with 0% overlap.
+> Ecosystem synergy: Extends your HR automation ecosystem into cross-border visa timelines and remote Work-from-Anywhere (WFA) tax compliance, complementing domestic HR operations in [hr-autopilot](https://github.com/alexandrmotologa/hr-autopilot) with 0% overlap.
 
 ## 1. Executive Summary and Strategic Positioning
 
@@ -12,15 +12,15 @@ When remote-first or international teams relocate engineers or approve requests 
 2. **Accidental 183-day tax residency breaches:** Employees combining vacation extensions, family visits, and remote "Work-from-Anywhere" stints quietly cross the 183-day rolling 365-day threshold in a foreign country, creating unexpected corporate withholding and individual tax liability.
 3. **Permanent Establishment (PE) triggers and expired documents:** Sending a VP or Sales Lead with contract-signing authority to work remotely from a jurisdiction triggers corporate PE risk far earlier than 183 days, while expired passports invalidate permit renewals mid-process.
 
-### 1.2 Ecosystem Audit Across `B:\workgit` (0% Overlap)
-An audit of all 247 repositories in `B:\workgit` confirms zero functional duplication across HR, Finance, and Geo tooling:
-- `hr-autopilot`: Handles single-country Moldova employee onboarding, local public-holiday leave overlap, and exit financial liquidation.
-- `hirescore`: Handles CV rubric scoring with quote citations and interview slot scheduling.
-- `shiftpilot`: Handles local shift scheduling, 11-hour daily rest compliance, and overtime cost ranking.
-- `payrollguard`: Handles monthly pre-close payroll ledger reconciliation, duplicate IBAN detection, and SHA-256 release manifests.
-- `offerbench`: Handles compensation band calibration, pay compression analysis, and gross-to-net candidate offer modeling.
-- `expensepilot`: Handles employee travel claim audits, per-diem caps, and duplicate receipt detection.
-- `geogate`: Handles low-latency IP geolocation and edge geofencing via local MMDB radix tries.
+### 1.2 Ecosystem Positioning (0% Overlap)
+Across adjacent HR, Finance, and Geo tools, RelocPilot has zero functional duplication:
+- [hr-autopilot](https://github.com/alexandrmotologa/hr-autopilot): Handles single-country Moldova employee onboarding, local public-holiday leave overlap, and exit financial liquidation.
+- [hirescore](https://github.com/alexandrmotologa/hirescore): Handles CV rubric scoring with quote citations and interview slot scheduling.
+- [shiftpilot](https://github.com/alexandrmotologa/shiftpilot): Handles local shift scheduling, 11-hour daily rest compliance, and overtime cost ranking.
+- [payrollguard](https://github.com/alexandrmotologa/payrollguard): Handles monthly pre-close payroll ledger reconciliation, duplicate IBAN detection, and SHA-256 release manifests.
+- [offerbench](https://github.com/alexandrmotologa/offerbench): Handles compensation band calibration, pay compression analysis, and gross-to-net candidate offer modeling.
+- [expensepilot](https://github.com/alexandrmotologa/expensepilot): Handles employee travel claim audits, per-diem caps, and duplicate receipt detection.
+- [geogate](https://github.com/alexandrmotologa/geogate): Handles low-latency IP geolocation and edge geofencing via local MMDB radix tries.
 - `relocpilot` (this project): Automates **cross-border relocation critical-path planning and international remote tax compliance**. It computes deterministic backward milestone schedules from target start dates across multiple visa corridors, tracks rolling 365-day jurisdiction presence (`183-day` rule + PE authority risk), watches document validity countdowns, parses embassy/WFA requests in natural language, and exports `.ics` deadline calendars + A4 Relocation Compliance Packs upon HR/Legal approval.
 
 ### 1.3 Portfolio, GitHub and LinkedIn Positioning
@@ -63,8 +63,8 @@ An audit of all 247 repositories in `B:\workgit` confirms zero functional duplic
              v                                                 v
 +-------------------------------+         +-----------------------------+
 |  Supabase Postgres + Outbox   |         |  HR / Legal Sign-Off & Pack |
-|  - testeazycode org (isolated |         |  - Approve / Adjust Date    |
-|    relocpilot_* tables + RLS) |         |  - A4 Mobility Brief (.md)  |
+|  - Isolated relocpilot_*      |         |  - Approve / Adjust Date    |
+|    tables + RLS policies      |         |  - A4 Mobility Brief (.md)  |
 |  - Rate Limits & Audit Log    |         |  - RFC-5545 .ICS + CSV      |
 +-------------------------------+         +-----------------------------+
 ```
@@ -133,13 +133,12 @@ To stand apart visually across the portfolio (never sharing a generic KPI-plus-t
 ### 5.2 Accessibility, UI Standards & Persistence
 - **Product UI:** Clean English-only SaaS interface (`EN`), `tabular-nums` on all day counts, rolling totals, and dates, `white-space: nowrap; flex-shrink: 0` on all buttons, corridor pills, and status badges.
 - **Responsive & WCAG 2.1 AA:** Verified across `320px` to `1920px` with zero horizontal overflow (dedicated mobile card timelines replacing wide Gantt bars below `768px`); Escape/backdrop close on modals; visible focus rings.
-- **Supabase Persistence:** Isolated `relocpilot_*` tables inside `testeazycode` (`testeazycode-apps` / `sudzuehzbxdtnhyhgrxn`) with RLS + per-session workspace state and `localStorage` fallback.
-- **Portfolio Integration:** Follow `mtlg-portfolio-sync` at inception (`DEV`) and completion (`LIVE` with real UI screenshots and demo GIF in `mtlg-site` and `mtlglabs-space`, zero logos in carousels).
+- **Supabase Persistence:** Isolated `relocpilot_*` tables in Supabase Postgres with RLS + per-session workspace state and `localStorage` fallback.
 
 ## 6. Directory Structure
 
 ```text
-B:\workgit\relocpilot\
+relocpilot/
 ├── src/
 │   ├── app/
 │   │   ├── page.tsx                         # Global Mobility Command Center
@@ -183,4 +182,4 @@ B:\workgit\relocpilot\
 3. **Phase 3: UI Pages, Responsive Timelines & Exports (`src/app/`, `src/components/`)**
    - Build all 4 pages with `ActionLoader`, toast notices, mobile-friendly timeline views, A4 compliance brief, `.ics` bundle download, and CSV export.
 4. **Phase 4: Audit, Accessibility, Media & Deployment**
-   - Pass `vitest run`, `tsc --noEmit`, `eslint .`, `next build`, Playwright 6-viewport audit, `accesslumens` (`0` Critical/Serious), live Vercel deploy, and `mtlg-portfolio-sync`.
+   - Pass `vitest run`, `tsc --noEmit`, `eslint .`, `next build`, Playwright 6-viewport audit, `accesslumens` (`0` Critical/Serious), and live Vercel deploy.

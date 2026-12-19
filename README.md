@@ -44,15 +44,15 @@ It combines three deterministic engines with an optional natural-language travel
 
 ## Ecosystem Positioning (0% Overlap)
 
-Across the 247 repositories in `B:\workgit`, RelocPilot owns cross-border visa critical paths and international remote tax residency with zero overlap against adjacent HR, Finance, and Geo tools:
+RelocPilot owns cross-border visa critical paths and international remote tax residency with zero overlap against adjacent HR, Finance, and Geo tools:
 
-- `hr-autopilot`: handles single-country Moldova employee onboarding, domestic leave overlap, and exit financial liquidation.
-- `hirescore`: handles weighted CV rubric scoring with verbatim quotes and interview slot scheduling.
-- `shiftpilot`: handles 24/7 shift scheduling, 11-hour daily rest rules, and overtime replacement ranking.
-- `payrollguard`: handles monthly pre-close payroll ledger reconciliation, duplicate IBAN detection, and SHA-256 release manifests.
-- `offerbench`: handles compensation band calibration, pay compression checks, and gross-to-net candidate offer simulation.
-- `expensepilot`: handles employee travel claim audits, per-diem caps, and duplicate receipt detection.
-- `geogate`: handles low-latency local IP geolocation and edge geofencing using MaxMind MMDB radix tries.
+- [hr-autopilot](https://github.com/alexandrmotologa/hr-autopilot): handles single-country Moldova employee onboarding, domestic leave overlap, and exit financial liquidation.
+- [hirescore](https://github.com/alexandrmotologa/hirescore): handles weighted CV rubric scoring with verbatim quotes and interview slot scheduling.
+- [shiftpilot](https://github.com/alexandrmotologa/shiftpilot): handles 24/7 shift scheduling, 11-hour daily rest rules, and overtime replacement ranking.
+- [payrollguard](https://github.com/alexandrmotologa/payrollguard): handles monthly pre-close payroll ledger reconciliation, duplicate IBAN detection, and SHA-256 release manifests.
+- [offerbench](https://github.com/alexandrmotologa/offerbench): handles compensation band calibration, pay compression checks, and gross-to-net candidate offer simulation.
+- [expensepilot](https://github.com/alexandrmotologa/expensepilot): handles employee travel claim audits, per-diem caps, and duplicate receipt detection.
+- [geogate](https://github.com/alexandrmotologa/geogate): handles low-latency local IP geolocation and edge geofencing using MaxMind MMDB radix tries.
 - `relocpilot`: computes backward visa permit critical paths across international corridors, tracks rolling 365-day tax residency presence and PE risk, and generates RFC-5545 milestone calendars behind HR and Legal approval gates.
 
 ## Tech Stack
